@@ -5,10 +5,11 @@ import (
 	"crypto/sha256"
 	"encoding/base64"
 	"fmt"
+	"io"
+	"net/http"
+
 	"github.com/WeBankPartners/go-common-lib/cipher"
 	"github.com/gin-gonic/gin"
-	"io/ioutil"
-	"net/http"
 )
 
 const (
@@ -59,9 +60,9 @@ func VerifySourceWithGin(c *gin.Context, pubKeyMap map[string]string) (appId str
 	httpSourceAuth := HttpSourceAuth{SourceAuth: c.GetHeader(SourceAuthHeaderName), AppId: c.GetHeader(AppIdHeaderName), RequestURI: c.Request.RequestURI}
 	var bodyBytes []byte
 	if c.Request.Body != nil {
-		bodyBytes, _ = ioutil.ReadAll(c.Request.Body)
+		bodyBytes, _ = io.ReadAll(c.Request.Body)
 		c.Request.Body.Close()
-		c.Request.Body = ioutil.NopCloser(bytes.NewReader(bodyBytes))
+		c.Request.Body = io.NopCloser(bytes.NewReader(bodyBytes))
 	}
 	httpSourceAuth.RequestBodyString = string(bodyBytes)
 	httpSourceAuth.LegalSourcePubKeyMap = pubKeyMap
@@ -78,9 +79,9 @@ func VerifySourceWithGinPublicKey(c *gin.Context, publicKeyBytes []byte) (err er
 	httpSourceAuth := HttpSourceAuth{SourceAuth: c.GetHeader(SourceAuthHeaderName), AppId: c.GetHeader(AppIdHeaderName), RequestURI: c.Request.RequestURI}
 	var bodyBytes []byte
 	if c.Request.Body != nil {
-		bodyBytes, _ = ioutil.ReadAll(c.Request.Body)
+		bodyBytes, _ = io.ReadAll(c.Request.Body)
 		c.Request.Body.Close()
-		c.Request.Body = ioutil.NopCloser(bytes.NewReader(bodyBytes))
+		c.Request.Body = io.NopCloser(bytes.NewReader(bodyBytes))
 	}
 	httpSourceAuth.RequestBodyString = string(bodyBytes)
 	httpSourceAuth.LegalSourcePubKeyMap = map[string]string{httpSourceAuth.AppId: string(publicKeyBytes)}
@@ -96,9 +97,9 @@ func VerifySourceWithHttp(httpRequest *http.Request, pubKeyMap map[string]string
 	httpSourceAuth := HttpSourceAuth{SourceAuth: httpRequest.Header.Get(SourceAuthHeaderName), AppId: httpRequest.Header.Get(AppIdHeaderName), RequestURI: httpRequest.URL.RequestURI()}
 	var bodyBytes []byte
 	if httpRequest.Body != nil {
-		bodyBytes, _ = ioutil.ReadAll(httpRequest.Body)
+		bodyBytes, _ = io.ReadAll(httpRequest.Body)
 		httpRequest.Body.Close()
-		httpRequest.Body = ioutil.NopCloser(bytes.NewReader(bodyBytes))
+		httpRequest.Body = io.NopCloser(bytes.NewReader(bodyBytes))
 	}
 	httpSourceAuth.RequestBodyString = string(bodyBytes)
 	httpSourceAuth.LegalSourcePubKeyMap = pubKeyMap
@@ -115,9 +116,9 @@ func SetRequestSourceAuth(httpRequest *http.Request, appId string, privateKey []
 	httpRequest.Header.Set(AppIdHeaderName, appId)
 	var bodyBytes []byte
 	if httpRequest.Body != nil {
-		bodyBytes, _ = ioutil.ReadAll(httpRequest.Body)
+		bodyBytes, _ = io.ReadAll(httpRequest.Body)
 		httpRequest.Body.Close()
-		httpRequest.Body = ioutil.NopCloser(bytes.NewReader(bodyBytes))
+		httpRequest.Body = io.NopCloser(bytes.NewReader(bodyBytes))
 	}
 	enBytes, enErr := cipher.RSAEncryptByPrivate([]byte(hashSourceAuthHeader(appId, httpRequest.URL.RequestURI(), string(bodyBytes))), privateKey)
 	if enErr != nil {

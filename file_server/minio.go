@@ -4,9 +4,10 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"io"
+
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
-	"io/ioutil"
 )
 
 type MinioServer struct {
@@ -61,7 +62,7 @@ func (m *MinioServer) Download(param MinioParam) (result []byte, err error) {
 		err = fmt.Errorf("Download file fail,%s ", getErr.Error())
 		return result, err
 	}
-	result, err = ioutil.ReadAll(obj)
+	result, err = io.ReadAll(obj)
 	if err != nil {
 		err = fmt.Errorf("Read file content fail,%s ", err.Error())
 	}
