@@ -5,14 +5,15 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
-	"github.com/WeBankPartners/go-common-lib/cipher"
-	"github.com/golang-jwt/jwt/v5"
-	"io/ioutil"
+	"io"
 	"log"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/WeBankPartners/go-common-lib/cipher"
+	"github.com/golang-jwt/jwt/v5"
 )
 
 var (
@@ -61,7 +62,7 @@ func (c *CoreToken) refreshToken() error {
 		return fmt.Errorf("http response fail,%s ", err.Error())
 	}
 	var respObj responseObj
-	bodyBytes, _ := ioutil.ReadAll(resp.Body)
+	bodyBytes, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	err = json.Unmarshal(bodyBytes, &respObj)
 	if err != nil {
@@ -102,7 +103,7 @@ func (c *CoreToken) requestCoreToken(rsaKey string) error {
 		return fmt.Errorf("http response fail, %s ", err.Error())
 	}
 	var respObj responseObj
-	bodyBytes, _ := ioutil.ReadAll(resp.Body)
+	bodyBytes, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	err = json.Unmarshal(bodyBytes, &respObj)
 	if err != nil {
@@ -169,7 +170,7 @@ func DecodeJwtToken(token, key string) (result JwtToken, err error) {
 	if key == "" || strings.HasPrefix(key, "{{") {
 		key = defaultSignedKey
 	}
-	keyBytes, err := ioutil.ReadAll(base64.NewDecoder(base64.RawStdEncoding, bytes.NewBufferString(key)))
+	keyBytes, err := io.ReadAll(base64.NewDecoder(base64.RawStdEncoding, bytes.NewBufferString(key)))
 	if err != nil {
 		return result, fmt.Errorf("Decode core token fail,base64 decode error,%s ", err.Error())
 	}
@@ -202,7 +203,7 @@ func DecodeJwtToken(token, key string) (result JwtToken, err error) {
 
 type AuthClaims struct {
 	Authority []string `json:"authority"`
-	jwt.StandardClaims
+	jwt.RegisteredClaims
 }
 
 func CreateJwtToken(user, key string, expire int64, permission []string) (signedToken string, err error) {
@@ -210,12 +211,12 @@ func CreateJwtToken(user, key string, expire int64, permission []string) (signed
 	if key == "" || strings.HasPrefix(key, "{{") {
 		key = defaultSignedKey
 	}
-	keyBytes, err = ioutil.ReadAll(base64.NewDecoder(base64.RawStdEncoding, bytes.NewBufferString("Platform+Auth+Server+Secret")))
+	keyBytes, err = io.ReadAll(base64.NewDecoder(base64.RawStdEncoding, bytes.NewBufferString("Platform+Auth+Server+Secret")))
 	if err != nil {
 		err = fmt.Errorf("Create token error with decode sign key:%s \n", err.Error())
 		return
 	}
-	newClaims := AuthClaims{StandardClaims: jwt.StandardClaims{ExpiresAt: expire, Subject: user}, Authority: permission}
+	newClaims := AuthClaims{RegisteredClaims: jwt.RegisteredClaims{ExpiresAt: &jwt.NumericDate{Time: time.Unix(expire, 0)}, Subject: user}, Authority: permission}
 	newToken := jwt.NewWithClaims(jwt.SigningMethodHS256, newClaims)
 	signedToken, err = newToken.SignedString(keyBytes)
 	if err != nil {

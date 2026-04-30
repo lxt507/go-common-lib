@@ -2,11 +2,12 @@ package logger
 
 import (
 	"fmt"
+	"strings"
+
 	"go.uber.org/zap"
 	"go.uber.org/zap/buffer"
 	"go.uber.org/zap/zapcore"
 	"gopkg.in/natefinch/lumberjack.v2"
-	"strings"
 )
 
 const (
