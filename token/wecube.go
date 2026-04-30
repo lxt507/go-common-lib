@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/WeBankPartners/go-common-lib/cipher"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/lxt507/go-common-lib/cipher"
 )
 
 var (

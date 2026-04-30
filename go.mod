@@ -1,6 +1,6 @@
-module github.com/WeBankPartners/go-common-lib
+module github.com/lxt507/go-common-lib
 
-go 1.25.0
+go 1.26.1
 
 require (
 	// github.com/dgrijalva/jwt-go v3.2.0+incompatible

@@ -8,8 +8,8 @@ import (
 	"io"
 	"net/http"
 
-	"github.com/WeBankPartners/go-common-lib/cipher"
 	"github.com/gin-gonic/gin"
+	"github.com/lxt507/go-common-lib/cipher"
 )
 
 const (
